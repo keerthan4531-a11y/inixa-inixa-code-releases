@@ -9,7 +9,11 @@ $DownloadUrl = if ($env:INIXA_DOWNLOAD_URL) {
     "https://github.com/keerthan4531-a11y/inixa-inixa-code-releases/releases/latest/download/inixa-windows-x64.exe"
 }
 
-$InstallDir = Join-Path $env:USERPROFILE ".inixa\bin"
+$InstallDir = if ($env:INIXA_INSTALL_DIR) {
+    $env:INIXA_INSTALL_DIR
+} else {
+    Join-Path $env:USERPROFILE ".inixa\bin"
+}
 $ExePath = Join-Path $InstallDir "inixa.exe"
 
 Write-Host ""
