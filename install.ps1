@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $DownloadUrl = if ($env:INIXA_DOWNLOAD_URL) {
     $env:INIXA_DOWNLOAD_URL
 } else {
-    "https://github.com/keerthan4531-a11y/inixa-inixa-code-releases/releases/latest/download/inixa-windows-x64.exe"
+    "https://github.com/keerthan4531-a11y/inixa-inixa-code-releases/releases/latest/download/inixa-windows-x64.zip"
 }
 
 $InstallDir = if ($env:INIXA_INSTALL_DIR) {
@@ -25,8 +25,17 @@ if (-not (Test-Path $InstallDir)) {
     New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
 }
 
-Write-Host "Downloading inixa.exe..." -ForegroundColor Yellow
-Invoke-WebRequest -Uri $DownloadUrl -OutFile $ExePath -UseBasicParsing
+Write-Host "Downloading inixa-windows-x64.zip..." -ForegroundColor Yellow
+$ZipPath = Join-Path $env:TEMP "inixa-windows-x64.zip"
+Invoke-WebRequest -Uri $DownloadUrl -OutFile $ZipPath -UseBasicParsing
+Write-Host "Extracting inixa.exe..." -ForegroundColor Yellow
+$ExtractDir = Join-Path $env:TEMP "inixa-extract"
+if (Test-Path $ExtractDir) { Remove-Item $ExtractDir -Recurse -Force }
+Expand-Archive -Path $ZipPath -DestinationPath $ExtractDir -Force
+$ExtractedExe = Get-ChildItem -Path $ExtractDir -Filter "*.exe" -Recurse | Select-Object -First 1
+if (-not $ExtractedExe) { throw "No .exe found inside downloaded archive." }
+Move-Item -Path $ExtractedExe.FullName -Destination $ExePath -Force
+Remove-Item $ZipPath, $ExtractDir -Recurse -Force -ErrorAction SilentlyContinue
 
 # Add to User PATH if not already present
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
