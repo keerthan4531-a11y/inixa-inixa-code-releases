@@ -14,13 +14,16 @@ case "$ARCH" in
   *) echo "Unsupported architecture: $ARCH"; exit 1 ;;
 esac
 
-ASSET="inixa-${OS}-${ARCH}"
+ASSET="inixa-${OS}-${ARCH}.tar.gz"
 URL="https://github.com/${REPO}/releases/latest/download/${ASSET}"
 INSTALL_DIR="$HOME/.inixa/bin"
 
 mkdir -p "$INSTALL_DIR"
 echo "Downloading INIXA Code (${OS}-${ARCH})..."
-curl -fsSL "$URL" -o "${INSTALL_DIR}/inixa"
+TMP_TAR="$(mktemp)"
+curl -fsSL "$URL" -o "$TMP_TAR"
+tar -xzf "$TMP_TAR" -C "$INSTALL_DIR"
+rm -f "$TMP_TAR"
 chmod +x "${INSTALL_DIR}/inixa"
 
 echo ""
